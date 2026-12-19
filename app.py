@@ -476,11 +476,11 @@ def _render_header_html(status: str) -> str:
     <div class="etg-header">
         <div class="etg-header-left">
             <div class="etg-badge-row">
-                <span class="etg-ai-badge">◈ AI POWERED</span>
-                <span class="etg-tech-pill">CSP + BACKTRACKING + BFS</span>
+                <span class="etg-ai-badge">CSP · BFS</span>
+                <span class="etg-tech-pill">BACKTRACKING + FORWARD CHECKING</span>
             </div>
-            <h1 class="etg-title">ESCAPE THE GRID</h1>
-            <p class="etg-subtitle">AN INTELLIGENT MAZE ESCAPE EXPERIENCE</p>
+            <h1 class="etg-title">Escape the Grid</h1>
+            <p class="etg-subtitle">Constraint-based maze generation &amp; shortest-path solving</p>
         </div>
         <div class="etg-status-pill" style="color:{fg};background:{bg};">
             <span class="etg-status-dot"></span>
@@ -653,25 +653,25 @@ def _render_victory_html(state: GameState) -> str:
     opt = state.optimal_steps
     if opt and opt > 0 and state.moves > 0:
         efficiency = min(100, int((opt / state.moves) * 100))
-        eff_chip = f'<span class="etg-v-chip">⚡ Efficiency: {efficiency}%</span>'
-        opt_chip = f'<span class="etg-v-chip">🧠 BFS Optimal: {opt} moves</span>'
+        eff_chip = f'<span class="etg-v-chip">Efficiency: {efficiency}%</span>'
+        opt_chip = f'<span class="etg-v-chip">BFS optimal: {opt} moves</span>'
     else:
         eff_chip = ""
         opt_chip = ""
 
     return f"""
     <div class="etg-victory">
-        <div class="etg-victory-title">🏆 ESCAPE SUCCESSFUL — GRID CLEARED</div>
+        <div class="etg-victory-title">Maze solved</div>
         <p class="etg-victory-sub">
-            You navigated the <strong>{state.difficulty}</strong> CSP-generated maze
+            You reached the exit on <strong>{state.difficulty}</strong>
             from <code>{state.start_pos}</code> to <code>{state.exit_pos}</code>.
-            Movement is locked until you start a new game, reset, or watch AI replay.
+            Movement is locked until you start a new game, reset, or replay.
         </p>
         <div class="etg-victory-metrics">
-            <span class="etg-v-chip">🎯 Your Moves: {state.moves}</span>
+            <span class="etg-v-chip">Moves: {state.moves}</span>
             {opt_chip}
             {eff_chip}
-            <span class="etg-v-chip">👣 Visited: {len(state.visited_cells)} cells</span>
+            <span class="etg-v-chip">Visited: {len(state.visited_cells)} cells</span>
         </div>
     </div>
     """
@@ -684,7 +684,7 @@ def _render_csp_and_bfs_dashboard_html(state: GameState) -> str:
 
     ai = get_ai_statistics(state.csp_result)
     gen_label = "SUCCESS" if ai["success"] else "FAILED"
-    gen_color = "#00FF9C" if ai["success"] else "#FF3B5C"
+    gen_color = "#6EC199" if ai["success"] else "#D67070"
 
     # Choose the active BFS result for statistics (hint recompute -> AI SOLVE -> cache -> validation)
     bfs_res: Optional[BFSResult] = st.session_state.get("solution_result")
@@ -700,12 +700,12 @@ def _render_csp_and_bfs_dashboard_html(state: GameState) -> str:
         from_cache = True
 
     bfs_stats = get_bfs_statistics(bfs_res, from_cache=from_cache)
-    bfs_color = "#FFD166" if bfs_stats["found"] else "#FF3B5C"
+    bfs_color = "#D6AC54" if bfs_stats["found"] else "#D67070"
     cache_label = "CACHED" if bfs_stats["from_cache"] else "FRESH RUN"
 
     return f"""
     <div class="etg-panel">
-        <div class="etg-panel-title">🧠 LIVE CSP STATISTICS (MAZE GENERATION)</div>
+        <div class="etg-panel-title">CSP Statistics · Maze Generation</div>
         <div class="etg-ai-grid">
             <div class="etg-ai-item">
                 <div class="etg-ai-item-label">Variables (X)</div>
@@ -740,7 +740,7 @@ def _render_csp_and_bfs_dashboard_html(state: GameState) -> str:
                 <div class="etg-ai-item-value" style="color:{gen_color};">{gen_label}</div>
             </div>
         </div>
-        <div class="etg-panel-title" style="margin-top:0.85rem;">🔍 LIVE BFS STATISTICS (MAZE SOLVING)</div>
+        <div class="etg-panel-title" style="margin-top:0.85rem;">BFS Statistics · Maze Solving</div>
         <div class="etg-ai-grid" style="margin-bottom:0;">
             <div class="etg-ai-item">
                 <div class="etg-ai-item-label">Visited Nodes</div>
@@ -752,7 +752,7 @@ def _render_csp_and_bfs_dashboard_html(state: GameState) -> str:
             </div>
             <div class="etg-ai-item">
                 <div class="etg-ai-item-label">Solution Length</div>
-                <div class="etg-ai-item-value" style="color:#FFD166;">{bfs_stats['solution_path_length']}</div>
+                <div class="etg-ai-item-value" style="color:#D6AC54;">{bfs_stats['solution_path_length']}</div>
             </div>
             <div class="etg-ai-item">
                 <div class="etg-ai-item-label">Solver Time</div>
@@ -771,7 +771,7 @@ def _render_algorithm_comparison_html() -> str:
     """Render the panel clearly distinguishing maze generation vs maze solving."""
     return """
     <div class="etg-panel">
-        <div class="etg-panel-title">⚖ ALGORITHM COMPARISON — GENERATION VS SOLVING</div>
+        <div class="etg-panel-title">Algorithm Roles · Generation vs Solving</div>
         <div class="etg-compare-grid">
             <div class="etg-compare-card">
                 <span class="etg-compare-tag etg-tag-gen">GENERATION</span>
@@ -823,14 +823,14 @@ def _render_how_ai_solves_html() -> str:
 def _render_legend_html() -> str:
     """Render colored maze legend swatches for the sidebar."""
     items = [
-        ("linear-gradient(135deg,#00FF9C,#05C47C)", "Start (S)"),
-        ("linear-gradient(135deg,#FF3B5C,#E11D48)", "Exit (E)"),
-        ("linear-gradient(135deg,#00E5FF,#0284C7)", "Player (P)"),
-        ("#0A101D;border:1px solid #334155", "Wall"),
-        ("#2C3F5B", "Path"),
-        ("#1C3E61", "Visited (·)"),
-        ("linear-gradient(135deg,#FFD166,#F59E0B)", "AI Path (•)"),
-        ("linear-gradient(135deg,#FACC15,#00E5FF)", "Hint (★)"),
+        ("#2E7D5B", "Start (S)"),
+        ("#B84A4A", "Exit (E)"),
+        ("#3C82A3", "Player (P)"),
+        ("#0F1114;border:1px solid #353C47", "Wall"),
+        ("#3B424D", "Path"),
+        ("#2A3E4C", "Visited (·)"),
+        ("#C99A3B", "BFS path (•)"),
+        ("#D6A845", "Hint (★)"),
     ]
     rows = "".join(
         f'<div class="etg-legend-item">'
@@ -901,26 +901,25 @@ def _render_idle_screen() -> None:
     st.markdown(
         f"""
         <div class="etg-hero">
-            <span class="etg-ai-badge">READY TO DEPLOY — {selected} ({rows}×{cols})</span>
-            <h2>ENTER THE AI-GENERATED LABYRINTH</h2>
+            <span class="etg-ai-badge">{selected} · {rows}×{cols}</span>
+            <h2>Start a new puzzle</h2>
             <p>
-                Every maze is constructed on demand by a formal
-                <strong>Constraint Satisfaction Problem (CSP)</strong> solver using
-                recursive backtracking and forward checking, then independently verified
-                by <strong>Breadth-First Search (BFS)</strong> for guaranteed solvability.
+                Each maze is built by a Constraint Satisfaction Problem (CSP) solver
+                using backtracking and forward checking, then verified with Breadth-First
+                Search (BFS) so a valid route from Start to Exit always exists.
             </p>
             <div class="etg-feature-grid">
                 <div class="etg-feature-card">
-                    <strong>01 · CSP GENERATION</strong>
-                    <span>Variables, finite domains, uniqueness rules, and forward checking build valid mazes across 8×8, 12×12, and 16×16 grids.</span>
+                    <strong>1. CSP generation</strong>
+                    <span>Variables, domains, uniqueness rules, and forward checking produce valid 8×8, 12×12, and 16×16 grids.</span>
                 </div>
                 <div class="etg-feature-card">
-                    <strong>02 · SMART AI ASSISTANT</strong>
-                    <span>Use <b>HINT</b> for the next move, <b>AI SOLVE</b> for the full optimal route, or <b>WATCH AI SOLVE</b> for live playback.</span>
+                    <strong>2. BFS assistance</strong>
+                    <span>Use <b>HINT</b> for the next optimal step, <b>AI SOLVE</b> for the shortest path, or <b>WATCH AI SOLVE</b> to step through it.</span>
                 </div>
                 <div class="etg-feature-card">
-                    <strong>03 · DUAL CONTROLS</strong>
-                    <span>Navigate smoothly with <b>Arrow Keys</b>, <b>W A S D</b>, or the responsive on-screen directional pad.</span>
+                    <strong>3. Controls</strong>
+                    <span>Move one tile at a time using <b>Arrow keys</b>, <b>W A S D</b>, or the directional buttons on screen.</span>
                 </div>
             </div>
         </div>
@@ -945,8 +944,8 @@ def _render_idle_screen() -> None:
 
 def main() -> None:
     st.set_page_config(
-        page_title="ESCAPE THE GRID — AI CSP Maze Game",
-        page_icon="⚡",
+        page_title="Escape the Grid — CSP Maze Game",
+        page_icon="🧩",
         layout="wide",
         initial_sidebar_state="expanded",
     )
@@ -975,7 +974,7 @@ def main() -> None:
 
     # Sidebar: Difficulty, core actions, instructions & legend
     with st.sidebar:
-        st.markdown('<div class="etg-panel-title">⚙ MISSION SETUP</div>', unsafe_allow_html=True)
+        st.markdown('<div class="etg-panel-title">Game setup</div>', unsafe_allow_html=True)
         st.selectbox(
             "Difficulty Level",
             options=DIFFICULTY_OPTIONS,
@@ -1009,22 +1008,22 @@ def main() -> None:
             )
 
         st.divider()
-        st.markdown('<div class="etg-panel-title">🎮 INSTRUCTIONS</div>', unsafe_allow_html=True)
+        st.markdown('<div class="etg-panel-title">Instructions</div>', unsafe_allow_html=True)
         st.markdown(
             """
-            <div style="font-size:0.82rem;color:#CBD5E1;line-height:1.5;">
-            • Reach <b style="color:#FF3B5C;">EXIT (E)</b> from <b style="color:#00FF9C;">START (S)</b>.<br>
-            • Move 1 tile using <b>Arrow Keys</b>, <b>WASD</b>, or the D-pad.<br>
+            <div style="font-size:0.82rem;color:#C7CDD6;line-height:1.55;">
+            • Reach <b style="color:#CC6262;">EXIT (E)</b> from <b style="color:#58AD86;">START (S)</b>.<br>
+            • Move 1 tile with <b>Arrow keys</b>, <b>WASD</b>, or the buttons.<br>
             • <b>HINT</b> highlights just the next optimal move.<br>
-            • <b>AI SOLVE</b> displays the full BFS shortest path.<br>
-            • <b>WATCH AI SOLVE</b> animates the escape step by step.
+            • <b>AI SOLVE</b> toggles the shortest BFS route.<br>
+            • <b>WATCH AI SOLVE</b> steps through the solution.
             </div>
             """,
             unsafe_allow_html=True,
         )
 
         st.divider()
-        st.markdown('<div class="etg-panel-title">🗺 MAZE LEGEND</div>', unsafe_allow_html=True)
+        st.markdown('<div class="etg-panel-title">Legend</div>', unsafe_allow_html=True)
         st.markdown(_render_legend_html(), unsafe_allow_html=True)
 
     # IDLE State
@@ -1084,8 +1083,8 @@ def main() -> None:
         st.markdown(
             f"""
             <div class="etg-feedback-bar">
-                <span>📡 {state.last_message}</span>
-                <span>GRID {state.rows}×{state.cols}</span>
+                <span>{state.last_message}</span>
+                <span>{state.rows}×{state.cols}</span>
             </div>
             """,
             unsafe_allow_html=True,
@@ -1099,7 +1098,7 @@ def main() -> None:
             st.markdown(
                 f"""
                 <div class="etg-hint-box">
-                    <strong>★ AI HINT</strong> ({route_note})<br>
+                    <strong>Hint</strong> · {route_note}<br>
                     Current Position: <b>{hint_result.current_pos}</b> &nbsp;|&nbsp;
                     Recommended Move: <b>{hint_result.direction}</b> &nbsp;|&nbsp;
                     Next Position: <b>{hint_result.next_pos}</b>
@@ -1111,7 +1110,7 @@ def main() -> None:
 
     with control_col:
         # Command Console
-        st.markdown('<div class="etg-panel-title">🕹 COMMAND CONSOLE</div>', unsafe_allow_html=True)
+        st.markdown('<div class="etg-panel-title">Controls</div>', unsafe_allow_html=True)
         st.button(
             "START GAME",
             key="panel_start_btn",
@@ -1171,7 +1170,7 @@ def main() -> None:
             st.markdown(
                 f"""
                 <div class="etg-watch-box">
-                    🤖 AI PLAYBACK: <b>Step {watch_idx} / {total_watch}</b>
+                    Playback: <b>Step {watch_idx} / {total_watch}</b>
                     &nbsp;|&nbsp; Mode: <b>{'AUTO' if is_auto else 'PAUSED'}</b>
                 </div>
                 """,
@@ -1208,7 +1207,7 @@ def main() -> None:
 
         # Directional Pad
         st.markdown(
-            '<div class="etg-panel-title" style="margin-top:0.85rem;">🎯 DIRECTIONAL PAD</div>',
+            '<div class="etg-panel-title" style="margin-top:0.85rem;">Move</div>',
             unsafe_allow_html=True,
         )
         move_disabled = is_won or watch_active
@@ -1255,9 +1254,9 @@ def main() -> None:
         st.markdown(
             f"""
             <div class="etg-coord-row">
-                <span class="etg-coord-chip">PLAYER: <b style="color:#00E5FF;">{gstats['player_pos']}</b></span>
-                <span class="etg-coord-chip">START: <b style="color:#00FF9C;">{gstats['start_pos']}</b></span>
-                <span class="etg-coord-chip">EXIT: <b style="color:#FF3B5C;">{gstats['exit_pos']}</b></span>
+                <span class="etg-coord-chip">PLAYER: <b style="color:#7CB8CC;">{gstats['player_pos']}</b></span>
+                <span class="etg-coord-chip">START: <b style="color:#58AD86;">{gstats['start_pos']}</b></span>
+                <span class="etg-coord-chip">EXIT: <b style="color:#CC6262;">{gstats['exit_pos']}</b></span>
             </div>
             """,
             unsafe_allow_html=True,
